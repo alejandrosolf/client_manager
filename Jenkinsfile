@@ -17,7 +17,7 @@ pipeline {
         stage ("test") {
             when {
                 expression {
-                    BRANCH_NAME = 'QA' && param.executeTests
+                    BRANCH_NAME = 'main' && param.executeTests
                 }
             }
             steps {
