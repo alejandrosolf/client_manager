@@ -3,23 +3,35 @@ import config
 
 
 class Cliente:
-    """Clase para la estructura de cada cliente"""
-    def __init__(self, dni, nombre, apellido):
+    """Clase para la estructura de cada cliente, ahora con edad y género"""
+    # Se añaden valores por defecto para mantener la compatibilidad con datos viejos
+    def __init__(self, dni, nombre, apellido, edad="N/A", genero="N/A"):
         self.dni = dni
         self.nombre = nombre
         self.apellido = apellido
+        self.edad = edad
+        self.genero = genero
 
     def __str__(self):
-        return f"({self.dni}) {self.nombre} {self.apellido}"
+        return f"({self.dni}) {self.nombre} {self.apellido} ({self.edad}, {self.genero})"
 
 class Clientes:
     """Clase para manejar la informacion de cada cliente"""
 
     lista = []
+    # Lógica de carga adaptada para manejar 3 o 5 campos
     with open(config.DATABASE_PATH, newline='\n', encoding='utf-8') as fichero:
         reader = csv.reader(fichero, delimiter=',')
-        for dni, nombre, apellido in reader:
-            cliente = Cliente(dni, nombre, apellido)
+        for row in reader:
+            if len(row) == 5:
+                dni, nombre, apellido, edad, genero = row
+            elif len(row) == 3: # Compatibilidad con datos existentes
+                dni, nombre, apellido = row
+                edad, genero = "N/A", "N/A"
+            else:
+                continue 
+            
+            cliente = Cliente(dni, nombre, apellido, edad, genero)
             lista.append(cliente)
 
     @staticmethod
@@ -30,20 +42,22 @@ class Clientes:
                 return cliente
 
     @staticmethod
-    def crear(dni, nombre, apellido):
-        """Metodo para crear un cliente"""
-        cliente = Cliente(dni, nombre, apellido)
+    def crear(dni, nombre, apellido, edad, genero):
+        """Metodo para crear un cliente con 5 campos."""
+        cliente = Cliente(dni, nombre, apellido, edad, genero)
         Clientes.lista.append(cliente)
         Clientes.guardar()
         return cliente
 
     @staticmethod
-    def modificar(dni, nombre, apellido):
-        """Metodo para modificar la informacion de un cliente"""
+    def modificar(dni, nombre, apellido, edad, genero):
+        """Metodo para modificar la informacion de un cliente (5 campos)."""
         for indice, cliente in enumerate(Clientes.lista):
             if cliente.dni == dni:
                 Clientes.lista[indice].nombre = nombre
                 Clientes.lista[indice].apellido = apellido
+                Clientes.lista[indice].edad = edad
+                Clientes.lista[indice].genero = genero
                 Clientes.guardar()
                 return Clientes.lista[indice]
 
@@ -59,8 +73,9 @@ class Clientes:
 
     @staticmethod
     def guardar():
-        """Metodo para guardar datos en el csv"""
+        """Metodo para guardar datos en el csv (ahora guarda 5 campos)."""
         with open(config.DATABASE_PATH, 'w', newline='\n', encoding='utf-8') as fichero:
             writer = csv.writer(fichero, delimiter=',')
             for cliente in Clientes.lista:
-                writer.writerow((cliente.dni, cliente.nombre, cliente.apellido))
+                # Escribir los 5 campos
+                writer.writerow((cliente.dni, cliente.nombre, cliente.apellido, cliente.edad, cliente.genero))

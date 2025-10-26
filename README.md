@@ -21,13 +21,12 @@ The client data is stored in a CSV (Comma Separated Values) database.
 
     ```bash
     git clone https://github.com/your-username/client_manager.git
-    cd client-manager
     ```
 
 2. Run the application:
 
     ```bash
-    python client_manager.py
+    python run.py
     ```
 
 ## Usage
@@ -37,4 +36,4 @@ The client data is stored in a CSV (Comma Separated Values) database.
 To use the application in terminal mode, run the following command:
 
 ```bash
-python client_manager.py -t
+python run.py -t
